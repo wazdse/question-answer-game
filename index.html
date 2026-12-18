@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10172b">
+<title>灵感选择题 · 随机抽题</title>
+<style>
+:root{--bg:#0c1224;--gold:#f5c66b;--cyan:#72d9e8;--text:#f4f6fb;--muted:#9aa8c4;--line:rgba(255,255,255,.11);--green:#61d6a1;--red:#ff8585}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+body{min-height:100vh;min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 15% 8%,rgba(47,93,150,.32),transparent 38%),radial-gradient(ellipse at 90% 88%,rgba(101,65,145,.22),transparent 35%),linear-gradient(135deg,#0b1223,#111b32 55%,#10152a)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:clamp(12px,2.2vw,28px);max-width:1500px;margin:auto}
+.topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#f8d98e,#d99d43);color:#182039;font-size:21px;box-shadow:0 8px 24px #e5ad4b30}
+.brand-title{font-weight:750;letter-spacing:.08em;font-size:18px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.17em;margin-top:3px}
+.top-actions{display:flex;gap:9px}.ghost{border:1px solid var(--line);background:#ffffff09;color:#dce5f6;border-radius:11px;padding:10px 14px;font-size:13px}
+main{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2vh,22px) 0}
+.stage{width:min(100%,980px);text-align:center;display:flex;flex-direction:column;align-items:center}
+.eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);font-size:11px;letter-spacing:.27em;font-weight:700}
+.eyebrow:before,.eyebrow:after{content:"";height:1px;width:38px;background:linear-gradient(90deg,transparent,var(--gold))}.eyebrow:after{transform:rotate(180deg)}
+.stage h1{font-size:clamp(23px,3vw,36px);margin:10px 0 5px;font-weight:750;letter-spacing:.05em}.hint{color:var(--muted);font-size:clamp(12px,1.3vw,14px);margin:0 0 clamp(12px,2vh,20px)}
+.card{position:relative;isolation:isolate;width:100%;border:1px solid rgba(255,255,255,.13);border-radius:23px;background:linear-gradient(145deg,rgba(31,47,78,.97),rgba(20,30,53,.98));box-shadow:0 22px 65px #0005,inset 0 1px #ffffff12;padding:clamp(20px,3.1vw,36px) clamp(18px,4vw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 50% 0%,#6f9fc21c,transparent 48%)}
+.corner{position:absolute;width:30px;height:30px;border-color:#e7bd6c80;border-style:solid;pointer-events:none}
+.c1{top:12px;left:12px;border-width:1px 0 0 1px;border-radius:7px 0 0}.c2{top:12px;right:12px;border-width:1px 1px 0 0;border-radius:0 7px 0 0}.c3{bottom:12px;left:12px;border-width:0 0 1px 1px;border-radius:0 0 0 7px}.c4{bottom:12px;right:12px;border-width:0 1px 1px 0;border-radius:0 0 7px}
+.q-label{color:var(--cyan);font-size:11px;letter-spacing:.2em;margin-bottom:clamp(10px,1.8vh,18px)}
+.question{width:min(100%,850px);font-size:clamp(21px,2.8vw,34px);line-height:1.42;font-weight:700;letter-spacing:.015em;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
+.options{width:min(100%,850px);display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:clamp(17px,2.5vh,25px);text-align:left}
+.option{appearance:none;width:100%;min-width:0;min-height:clamp(56px,8vh,72px);display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #ffffff20;border-radius:13px;background:linear-gradient(120deg,#ffffff0c,#ffffff05);color:#e8eef9;text-align:left;font-size:clamp(14px,1.55vw,18px);line-height:1.38;overflow-wrap:anywhere;white-space:pre-wrap;transition:border-color .15s,background .15s,transform .15s}
+.option:not(:disabled):active{transform:scale(.985);background:#ffffff14}
+.option:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.option-letter{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#72d9e81a;border:1px solid #72d9e84d;color:var(--cyan);font-weight:800;font-size:14px}
+.option.correct{border-color:var(--green);background:linear-gradient(110deg,#61d6a128,#61d6a10c);color:#e4fff2;box-shadow:inset 0 0 0 1px #61d6a135}
+.option.correct .option-letter{background:var(--green);color:#10251d;border-color:transparent}
+.option.wrong{border-color:var(--red);background:linear-gradient(110deg,#ff858528,#ff85850c);color:#ffe9e9}
+.option.wrong .option-letter{background:var(--red);color:#321616;border-color:transparent}
+.option:disabled{cursor:default;opacity:1}
+.feedback{width:min(100%,850px);min-height:44px;margin-top:12px;display:flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:11px;font-size:clamp(13px,1.4vw,16px);font-weight:700;visibility:hidden}
+.feedback.show{visibility:visible}.feedback.good{color:#a7f0cc;background:#61d6a114;border:1px solid #61d6a13d}.feedback.bad{color:#ffc0c0;background:#ff858514;border:1px solid #ff85853d}
+.controls{width:100%;display:flex;justify-content:center;gap:12px;margin-top:clamp(12px,2vh,20px)}
+.primary{min-width:min(280px,80vw);min-height:54px;border-radius:14px;padding:0 28px;font-weight:750;font-size:16px;border:0;color:#1b2235;background:linear-gradient(115deg,#f6d78f,#e6b65d);box-shadow:0 10px 28px #d9a74b30;transition:transform .15s}
+.primary:active,.ghost:active{transform:scale(.985)}.primary:disabled{opacity:.45;cursor:not-allowed}
+.status{min-height:18px;margin-top:10px;color:#8291ad;font-size:11px;letter-spacing:.07em}
+footer{flex:0 0 auto;display:flex;justify-content:space-between;gap:12px;color:#71809d;font-size:11px;padding-top:10px;border-top:1px solid #ffffff12}
+.modal-backdrop{position:fixed;inset:0;background:#050914d9;backdrop-filter:blur(8px);z-index:10;display:none;align-items:center;justify-content:center;padding:14px}.modal-backdrop.show{display:flex}
+.modal{width:min(850px,100%);max-height:94vh;overflow:auto;background:#131e35;border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 90px #0009;padding:clamp(16px,3vw,28px)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.modal h2{font-size:21px;margin:0}.close{border:0;background:#ffffff12;color:white;width:38px;height:38px;border-radius:11px;font-size:22px}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field.full{grid-column:1/-1}.field label{font-size:13px;color:#aebbd1}
+input,textarea,select{width:100%;border:1px solid #ffffff20;background:#0d172b;color:#f4f6fb;border-radius:11px;padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:#72d9e8aa;box-shadow:0 0 0 3px #72d9e81a}
+textarea{min-height:76px;resize:vertical;line-height:1.5}.option-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.option-field{display:flex;align-items:center;gap:8px}.option-field b{flex:0 0 26px;text-align:center;color:var(--cyan)}.option-field input{min-width:0}.correct-select{max-width:150px}
+.modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}.small-btn{border:1px solid var(--line);background:#ffffff0d;color:#e7edf8;border-radius:10px;padding:10px 13px;font-size:13px}.small-btn.gold{background:#e9bd6b;color:#172036;border:0;font-weight:700}
+.list-title{margin:20px 0 9px;color:#b9c7dc;font-size:14px}.question-list{display:flex;flex-direction:column;gap:7px}.item{display:flex;align-items:center;gap:9px;padding:10px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:11px}.item-text{flex:1;min-width:0}.item-q{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-a{font-size:11px;color:#91a1bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.item button{border:1px solid #ffffff18;background:#ffffff0a;color:#dce5f6;border-radius:8px;padding:7px 9px;font-size:12px}.item button.del{color:#ffaaa5}
+.file-input{display:none}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#e9bd6b;color:#172036;padding:11px 18px;border-radius:11px;font-weight:650;z-index:20;transition:.22s;box-shadow:0 10px 30px #0005;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){.options{grid-template-columns:1fr;gap:8px;margin-top:15px}.option{min-height:52px}.brand-sub{display:none}.ghost{padding:9px 10px;font-size:12px}.card{border-radius:18px;padding:24px 17px}.editor-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.option-fields{grid-template-columns:1fr 1fr}footer{font-size:10px}}
+/* 平板横屏：压缩外围留白，卡片和操作区整体垂直居中 */
+@media(orientation:landscape) and (max-height:700px){
+ .app{padding:10px 22px}main{padding:5px 0}.logo{width:36px;height:36px}.stage h1{font-size:25px;margin:6px 0 3px}.hint{margin-bottom:9px}.eyebrow{font-size:10px}.card{padding:16px 30px;border-radius:18px}.q-label{margin-bottom:8px}.question{font-size:clamp(19px,2.3vw,28px);line-height:1.32}.options{margin-top:12px;gap:8px 10px}.option{min-height:47px;padding:7px 11px;font-size:14px}.option-letter{width:28px;height:28px;flex-basis:28px}.feedback{min-height:32px;margin-top:7px;padding:4px 8px;font-size:13px}.controls{margin-top:8px}.primary{min-height:46px;font-size:15px}.status{margin-top:6px;min-height:14px}footer{padding-top:6px;font-size:10px}
+}
+@media(max-height:560px) and (orientation:landscape){.stage h1,.hint,.eyebrow{display:none}.card{padding:12px 25px}.question{font-size:19px}.options{margin-top:9px}.option{min-height:42px}.feedback{min-height:27px}.controls{margin-top:6px}.primary{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="topbar">
+  <div class="brand"><div class="logo">✦</div><div><div class="brand-title">灵感选择题</div><div class="brand-sub">随机抽题 · KNOWLEDGE MOMENT</div></div></div>
+  <div class="top-actions"><button class="ghost" id="manageBtn">⚙ 题库管理</button><button class="ghost" id="fullBtn">⛶ 全屏</button></div>
+ </header>
+ <main>
+  <section class="stage">
+   <div class="eyebrow">READY · THINK · CHOOSE</div>
+   <h1>准备好迎接挑战了吗？</h1>
+   <p class="hint">随机抽取一道题，选择你认为正确的答案。</p>
+   <div class="card" id="card">
+    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+    <div class="q-label" id="qLabel">QUESTION · 01</div>
+    <div class="question" id="question">点击下方按钮，抽取第一道题目</div>
+    <div class="options" id="options" aria-label="选择答案">
+     <button class="option" disabled><span class="option-letter">A</span><span>选项 A</span></button>
+     <button class="option" disabled><span class="option-letter">B</span><span>选项 B</span></button>
+     <button class="option" disabled><span class="option-letter">C</span><span>选项 C</span></button>
+     <button class="option" disabled><span class="option-letter">D</span><span>选项 D</span></button>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+   </div>
+   <div class="controls"><button class="primary" id="drawBtn">✦ 随机抽一道题</button></div>
+   <div class="status" id="status">题库准备就绪 · 0 道题目</div>
+  </section>
+ </main>
+ <footer><span>离线运行 · 数据保存在本设备</span><span>让每一次提问，都成为一次发现</span></footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+ <section class="modal">
+  <div class="modal-head"><h2>题库管理</h2><button class="close" id="closeModal">×</button></div>
+  <div class="editor-grid">
+   <div class="field full"><label for="qInput">题目内容</label><textarea id="qInput" placeholder="请输入题目……"></textarea></div>
+   <div class="field full"><label>四个选项（A、B、C、D）</label><div class="option-fields">
+    <div class="option-field"><b>A</b><input id="optA" placeholder="选项 A" autocomplete="off"></div>
+    <div class="option-field"><b>B</b><input id="optB" placeholder="选项 B" autocomplete="off"></div>
+    <div class="option-field"><b>C</b><input id="optC" placeholder="选项 C" autocomplete="off"></div>
+    <div class="option-field"><b>D</b><input id="optD" placeholder="选项 D" autocomplete="off"></div>
+   </div></div>
+   <div class="field"><label for="correctInput">正确选项</label><select id="correctInput" class="correct-select"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+  </div>
+  <div class="modal-actions">
+   <button class="small-btn gold" id="saveBtn">＋ 添加题目</button><button class="small-btn" id="cancelEdit" hidden>取消编辑</button>
+   <button class="small-btn" id="exportBtn">导出题库</button><button class="small-btn" id="importBtn">导入题库</button><button class="small-btn" id="sampleBtn">恢复示例题</button>
+   <input class="file-input" type="file" id="fileInput" accept=".json,application/json">
+  </div>
+  <div class="list-title" id="listTitle">当前题库（0 道）</div><div class="question-list" id="questionList"></div>
+ </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const KEY='inspirationQuizBank_v2',LETTERS=['A','B','C','D'];
+const samples=[
+ {q:'世界上面积最大的海洋是什么？',options:['大西洋','印度洋','太平洋','北冰洋'],answer:'C'},
+ {q:'人体最大的器官是什么？',options:['心脏','皮肤','肝脏','肺'],answer:'B'},
+ {q:'光在真空中的传播速度约为每秒多少千米？',options:['3万千米','15万千米','30万千米','60万千米'],answer:'C'},
+ {q:'中国的四大发明不包括以下哪一项？',options:['造纸术','指南针','火药','地动仪'],answer:'D'},
+ {q:'一年有多少个季度？',options:['两个','三个','四个','五个'],answer:'C'}
+];
+let bank=loadBank(),current=-1,editing=-1,last=-1,answered=false;
+const $=id=>document.getElementById(id);
+function validItem(x){return x&&typeof x.q==='string'&&Array.isArray(x.options)&&x.options.length===4&&x.options.every(v=>typeof v==='string')&&LETTERS.includes(x.answer)}
+function loadBank(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v.filter(validItem):samples.map(x=>({...x,options:[...x.options]}))}catch(e){return samples.map(x=>({...x,options:[...x.options]}))}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(bank))}catch(e){toast('本地保存失败，请导出题库备份')}updateStatus()}
+function updateStatus(){$('status').textContent=`题库准备就绪 · ${bank.length} 道题目`;$('drawBtn').disabled=!bank.length}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function draw(){
+ if(!bank.length){toast('题库为空，请先添加题目');return}
+ let n=Math.floor(Math.random()*bank.length);
+ if(bank.length>1&&n===last)n=(n+1+Math.floor(Math.random()*(bank.length-1)))%bank.length;
+ current=n;last=n;answered=false;
+ const item=bank[n];
+ $('qLabel').textContent=`QUESTION · ${String(n+1).padStart(2,'0')}`;
+ $('question').textContent=item.q;
+ renderOptions(item);
+ $('feedback').textContent='';$('feedback').className='feedback';
+ $('drawBtn').textContent='下一题　→';
+}
+function renderOptions(item){
+ const host=$('options');host.innerHTML='';
+ item.options.forEach((value,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='option';btn.disabled=answered;
+  const letter=document.createElement('span');letter.className='option-letter';letter.textContent=LETTERS[i];
+  const label=document.createElement('span');label.textContent=value;btn.append(letter,label);
+  btn.addEventListener('click',()=>choose(LETTERS[i]));host.append(btn);
+ });
+}
+function choose(letter){
+ if(current<0||answered)return;
+ answered=true;
+ const item=bank[current],correct=letter===item.answer;
+ [...$('options').children].forEach((btn,i)=>{
+  btn.disabled=true;
+  if(LETTERS[i]===item.answer)btn.classList.add('correct');
+  if(LETTERS[i]===letter&&!correct)btn.classList.add('wrong');
+ });
+ const fb=$('feedback');
+ fb.className='feedback show '+(correct?'good':'bad');
+ fb.textContent=correct?'✓ 回答正确！':'✕ 回答错误。正确答案是 '+item.answer+'：'+item.options[LETTERS.indexOf(item.answer)];
+ $('drawBtn').textContent='下一题　→';
+}
+$('drawBtn').addEventListener('click',draw);
+$('manageBtn').addEventListener('click',()=>{renderList();$('modalBackdrop').classList.add('show')});
+$('closeModal').addEventListener('click',closeModal);
+$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
+function closeModal(){$('modalBackdrop').classList.remove('show');clearEditor()}
+function clearEditor(){editing=-1;$('qInput').value='';LETTERS.forEach(l=>$('opt'+l).value='');$('correctInput').value='A';$('saveBtn').textContent='＋ 添加题目';$('cancelEdit').hidden=true}
+function renderList(){
+ $('listTitle').textContent=`当前题库（${bank.length} 道）`;$('questionList').innerHTML='';
+ if(!bank.length){$('questionList').innerHTML='<div style="color:#8f9db5;padding:18px;text-align:center">还没有题目，添加几道试试吧。</div>';return}
+ bank.forEach((item,i)=>{
+  const row=document.createElement('div');row.className='item';
+  const txt=document.createElement('div');txt.className='item-text';
+  const q=document.createElement('div');q.className='item-q';q.textContent=`${i+1}. ${item.q}`;
+  const a=document.createElement('div');a.className='item-a';a.textContent=`正确答案：${item.answer} · ${item.options[LETTERS.indexOf(item.answer)]}`;
+  txt.append(q,a);
+  const edit=document.createElement('button');edit.textContent='编辑';edit.onclick=()=>editItem(i);
+  const del=document.createElement('button');del.textContent='删除';del.className='del';del.onclick=()=>deleteItem(i);
+  row.append(txt,edit,del);$('questionList').append(row);
+ });
+}
+$('saveBtn').addEventListener('click',()=>{
+ const q=$('qInput').value.trim(),options=LETTERS.map(l=>$('opt'+l).value.trim()),answer=$('correctInput').value;
+ if(!q||options.some(v=>!v)){toast('题目和 A、B、C、D 四个选项都不能为空');return}
+ const item={q,options,answer};
+ if(editing>=0){bank[editing]=item;toast('题目已更新')}else{bank.push(item);toast('题目已添加')}
+ persist();renderList();clearEditor();
+});
+$('cancelEdit').addEventListener('click',clearEditor);
+function editItem(i){editing=i;$('qInput').value=bank[i].q;LETTERS.forEach((l,j)=>$('opt'+l).value=bank[i].options[j]);$('correctInput').value=bank[i].answer;$('saveBtn').textContent='保存修改';$('cancelEdit').hidden=false;$('qInput').focus()}
+function deleteItem(i){
+ if(!confirm('确定删除这道题目吗？'))return;
+ bank.splice(i,1);
+ if(current===i){current=-1;answered=false;$('question').textContent='题目已删除，请重新抽题';$('options').innerHTML='';$('feedback').textContent='';$('feedback').className='feedback';$('drawBtn').textContent='✦ 随机抽一道题'}
+ else if(current>i)current--;
+ persist();renderList();toast('已删除');
+}
+$('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(bank,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='我的选择题题库.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('题库导出成功');
+});
+$('importBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());
+  if(!Array.isArray(data)||!data.every(validItem))throw Error('format');
+  if(!confirm(`文件中有 ${data.length} 道题目。导入将替换当前题库，是否继续？`))return;
+  bank=data;current=-1;last=-1;answered=false;persist();renderList();
+  $('question').textContent='题库已更新，点击下方按钮开始抽题';$('options').innerHTML='';$('feedback').textContent='';$('feedback').className='feedback';$('drawBtn').textContent='✦ 随机抽一道题';
+  toast('题库导入成功');
+ }catch(err){toast('导入失败：请检查 JSON 文件格式')}
+ e.target.value='';
+});
+$('sampleBtn').addEventListener('click',()=>{
+ if(!confirm('将当前题库替换为 5 道示例选择题，确定继续吗？'))return;
+ bank=samples.map(x=>({...x,options:[...x.options]}));current=-1;last=-1;answered=false;persist();renderList();
+ $('question').textContent='示例题库已恢复，点击下方按钮开始抽题';$('options').innerHTML='';$('feedback').textContent='';$('feedback').className='feedback';$('drawBtn').textContent='✦ 随机抽一道题';toast('示例题库已恢复');
+});
+$('fullBtn').addEventListener('click',async()=>{
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
+ catch(e){toast('当前浏览器不支持全屏模式')}
+});
+updateStatus();
+</script>
+</body>
+</html>
